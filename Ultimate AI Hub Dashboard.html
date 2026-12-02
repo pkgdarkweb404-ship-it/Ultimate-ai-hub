@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ULTIMATE AI HUB - All-in-One Super App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for sleek icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- QRious for instant client-side QR Code generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+    <!-- Marked for Markdown rendering in AI Chat -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: '#090A0F',
+                        slateDark: '#11131D',
+                        cardDark: '#161926',
+                        cardHover: '#1E2235',
+                        accentPurple: '#7C3AED',
+                        accentCyan: '#06B6D4',
+                        accentBlue: '#3B82F6',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #090A0F;
+            color: #F3F4F6;
+            overflow-x: hidden;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090A0F;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #282D42;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #7C3AED;
+        }
+        /* Glass & Glow Effects */
+        .glass-panel {
+            background: rgba(22, 25, 38, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glow-purple {
+            box-shadow: 0 0 25px rgba(124, 58, 237, 0.25);
+        }
+        .glow-cyan {
+            box-shadow: 0 0 25px rgba(6, 182, 212, 0.2);
+        }
+        .tool-card-hover {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .tool-card-hover:hover {
+            transform: translateY(-3px);
+            border-color: rgba(124, 58, 237, 0.5);
+            box-shadow: 0 10px 30px -10px rgba(124, 58, 237, 0.3);
+        }
+        /* Markdown styling inside AI chat */
+        .prose-ai p { margin-bottom: 0.5rem; }
+        .prose-ai p:last-child { margin-bottom: 0; }
+        .prose-ai pre {
+            background: #090A0F;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            margin: 0.5rem 0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .prose-ai code {
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(124, 58, 237, 0.2);
+            padding: 0.1rem 0.3rem;
+            border-radius: 0.25rem;
+            font-size: 0.85em;
+        }
+        .prose-ai ul { list-style-type: disc; padding-left: 1.25rem; margin-bottom: 0.5rem; }
+        .prose-ai ol { list-style-type: decimal; padding-left: 1.25rem; margin-bottom: 0.5rem; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row selection:bg-accentPurple selection:text-white">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Mobile Top Navbar -->
+    <header class="lg:hidden glass-panel sticky top-0 z-40 px-4 py-3 flex items-center justify-between border-b border-white/10">
+        <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-accentPurple to-accentCyan flex items-center justify-center text-white font-bold shadow-lg">
+                <i class="fa-solid fa-bolt"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-base tracking-wide bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">ULTIMATE AI HUB</h1>
+                <span class="text-[10px] text-accentCyan font-medium tracking-wider uppercase block -mt-1">All-in-One Super Suite</span>
+            </div>
+        </div>
+        <button id="mobile-menu-btn" class="p-2.5 rounded-xl bg-cardDark border border-white/10 text-gray-300 hover:text-white">
+            <i class="fa-solid fa-bars text-lg"></i>
+        </button>
+    </header>
+
+    <!-- Left Navigation Sidebar -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-68 bg-slateDark border-r border-white/10 transform -translate-x-full lg:translate-x-0 lg:static lg:flex flex-col justify-between transition-transform duration-300 ease-in-out w-64 shrink-0">
+        <div>
+            <!-- Brand Header -->
+            <div class="p-5 hidden lg:flex items-center gap-3 border-b border-white/10">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-accentPurple via-accentBlue to-accentCyan flex items-center justify-center text-white font-bold shadow-lg glow-purple">
+                    <i class="fa-solid fa-microchip text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-base tracking-wide text-white">ULTIMATE AI HUB</h1>
+                    <div class="flex items-center gap-1.5 mt-0.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span class="text-[11px] text-emerald-400 font-medium">All-in-One v2.5</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Categories -->
+            <nav class="p-4 space-y-1.5 overflow-y-auto max-h-[calc(100vh-140px)]">
+                <p class="px-3 text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-2">Workspace</p>
+                <button onclick="switchView('dashboard')" data-nav="dashboard" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-accentPurple/20 text-white border border-accentPurple/40 transition">
+                    <i class="fa-solid fa-grid-2 text-accentPurple w-5 text-center"></i>
+                    <span>Command Dashboard</span>
+                </button>
+                <button onclick="openTool('ai-chat')" data-nav="ai-chat" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition">
+                    <i class="fa-solid fa-robot text-accentCyan w-5 text-center"></i>
+                    <span>Aura AI Assistant</span>
+                </button>
+                <button onclick="openTool('ai-image')" data-nav="ai-image" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition">
+                    <i class="fa-solid fa-wand-magic-sparkles text-pink-400 w-5 text-center"></i>
+                    <span>AI Image Studio</span>
+                </button>
+
+                <p class="px-3 pt-4 text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-2">Quick Utilities</p>
+                <button onclick="openTool('qr-gen')" data-nav="qr-gen" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition">
+                    <i class="fa-solid fa-qrcode text-blue-400 w-5 text-center"></i>
+                    <span>QR Generator</span>
+                </button>
+                <button onclick="openTool('pass-gen')" data-nav="pass-gen" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition">
+                    <i class="fa-solid fa-shield-halved text-amber-400 w-5 text-center"></i>
+                    <span>Password Vault</span>
+                </button>
+                <button onclick="openTool('img-conv')" data-nav="img-conv" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition">
+                    <i class="fa-solid fa-file-image text-emerald-400 w-5 text-center"></i>
+                    <span>Image Converter</span>
+                </button>
+                <button onclick="openTool('tts-tool')" data-nav="tts-tool" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition">
+                    <i class="fa-solid fa-volume-high text-indigo-400 w-5 text-center"></i>
+                    <span>Text to Speech</span>
+                </button>
+
+                <p class="px-3 pt-4 text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-2">Productivity & Dev</p>
+                <button onclick="openTool('smart-notes')" data-nav="smart-notes" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition">
+                    <i class="fa-solid fa-note-sticky text-yellow-400 w-5 text-center"></i>
+                    <span>Smart Notes</span>
+                </button>
+                <button onclick="openTool('link-saver')" data-nav="link-saver" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition">
+                    <i class="fa-solid fa-bookmark text-cyan-400 w-5 text-center"></i>
+                    <span>Link Saver</span>
+                </button>
+                <button onclick="openTool('dev-suite')" data-nav="dev-suite" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition">
+                    <i class="fa-solid fa-code text-purple-400 w-5 text-center"></i>
+                    <span>Dev & Math Suite</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Sidebar Footer -->
+        <div class="p-4 border-t border-white/10">
+            <div class="bg-gradient-to-r from-accentPurple/20 to-accentCyan/20 border border-white/10 rounded-xl p-3">
+                <div class="flex items-center justify-between text-xs mb-1">
+                    <span class="font-semibold text-white">AI Engine Ready</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px]">Active</span>
+                </div>
+                <p class="text-[11px] text-gray-400">Zero setup required. All tools run natively.</p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Backdrop for Mobile Sidebar -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-black/60 z-30 hidden lg:hidden backdrop-blur-sm"></div>
+
+    <!-- Main Content Workspace -->
+    <main class="flex-1 flex flex-col min-w-0 max-h-screen overflow-y-auto">
+        
+        <!-- Top Search & Status Header -->
+        <div class="glass-panel sticky top-0 z-20 px-4 md:px-8 py-3.5 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="relative flex-1 max-w-md">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                <input type="text" id="global-search" placeholder="Search 20+ tools (e.g. QR, Image, JSON, Timer, AI)..." 
+                    class="w-full bg-obsidian/80 border border-white/10 rounded-xl pl-10 pr-4 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-accentPurple transition">
+            </div>
+
+            <div class="flex items-center gap-3 self-end sm:self-auto">
+                <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-cardDark border border-white/10 text-xs text-gray-300">
+                    <i class="fa-solid fa-sparkles text-accentCyan"></i>
+                    <span>AI Insights: <strong class="text-white">All Systems Optimal</strong></span>
+                </div>
+                <button onclick="openTool('ai-chat')" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-accentPurple to-accentBlue hover:opacity-90 text-white text-xs font-semibold flex items-center gap-2 shadow-lg transition">
+                    <i class="fa-solid fa-robot"></i>
+                    <span>Ask Aura AI</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- VIEW 1: COMMAND DASHBOARD (Overview + Tools Directory + Live Mini Widgets) -->
+        <div id="view-dashboard" class="p-4 md:p-8 space-y-8">
+            
+            <!-- Hero Stats / SaaS Banner -->
+            <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                <!-- Welcome & Quick Launch Card -->
+                <div class="xl:col-span-2 rounded-2xl bg-gradient-to-br from-cardDark via-slateDark to-cardDark border border-white/10 p-6 relative overflow-hidden flex flex-col justify-between">
+                    <div class="absolute -right-16 -top-16 w-64 h-64 bg-accentPurple/20 rounded-full blur-3xl pointer-events-none"></div>
+                    <div class="absolute -left-16 -bottom-16 w-64 h-64 bg-accentCyan/15 rounded-full blur-3xl pointer-events-none"></div>
+                    
+                    <div class="relative z-10">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accentPurple/20 border border-accentPurple/30 text-accentPurple text-xs font-semibold mb-3">
+                            <i class="fa-solid fa-fire"></i>
+                            <span>ULTIMATE SUPER APP SUITE</span>
+                        </div>
+                        <h2 class="text-2xl md:text-3xl font-bold text-white tracking-tight">Everything You Need in One Command Center</h2>
+                        <p class="text-gray-400 text-sm mt-2 max-w-xl">
+                            Generate AI images, chat with Aura AI, convert media, secure passwords, manage notes, and run developer utilities without switching tabs.
+                        </p>
+                    </div>
+
+                    <div class="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-5 border-t border-white/10">
+                        <div class="bg-obsidian/60 rounded-xl p-3 border border-white/5">
+                            <span class="text-xs text-gray-400 block">Available Tools</span>
+                            <span class="text-xl font-bold text-white mt-0.5 block">20+ Active</span>
+                        </div>
+                        <div class="bg-obsidian/60 rounded-xl p-3 border border-white/5">
+                            <span class="text-xs text-gray-400 block">Saved Notes</span>
+                            <span id="stat-notes-count" class="text-xl font-bold text-accentCyan mt-0.5 block">0</span>
+                        </div>
+                        <div class="bg-obsidian/60 rounded-xl p-3 border border-white/5">
+                            <span class="text-xs text-gray-400 block">Saved Links</span>
+                            <span id="stat-links-count" class="text-xl font-bold text-accentPurple mt-0.5 block">0</span>
+                        </div>
+                        <div class="bg-obsidian/60 rounded-xl p-3 border border-white/5">
+                            <span class="text-xs text-gray-400 block">AI Status</span>
+                            <span class="text-xl font-bold text-emerald-400 mt-0.5 block">Online</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Embedded Aura AI Mini Assistant Panel (Inspired by Screenshot Right Panel) -->
+                <div class="rounded-2xl bg-cardDark border border-accentPurple/30 p-5 flex flex-col justify-between glow-purple">
+                    <div>
+                        <div class="flex items-center justify-between pb-3 border-b border-white/10">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-lg bg-accentPurple/20 border border-accentPurple/40 flex items-center justify-center text-accentPurple">
+                                    <i class="fa-solid fa-robot"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-sm font-bold text-white">AI Assistant - "Aura"</h3>
+                                    <span class="text-[11px] text-emerald-400">Ready to help</span>
+                                </div>
+                            </div>
+                            <button onclick="openTool('ai-chat')" class="text-xs text-accentCyan hover:underline">Full Screen</button>
+                        </div>
+                        <div id="mini-chat-messages" class="py-3 space-y-2.5 max-h-40 overflow-y-auto text-xs">
+                            <div class="bg-obsidian/80 border border-white/10 rounded-xl p-3 text-gray-300">
+                                👋 Namaste! Main <strong class="text-white">Aura</strong> hoon. Mujhse koi bhi sawal poochein, code likhwayein, ya ideas lein!
+                            </div>
+                        </div>
+                    </div>
+                    <form id="mini-chat-form" class="mt-2 flex gap-2">
+                        <input type="text" id="mini-chat-input" placeholder="Ask Aura anything..." 
+                            class="flex-1 bg-obsidian border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-accentPurple">
+                        <button type="submit" class="px-3.5 py-2 rounded-xl bg-accentPurple hover:bg-purple-600 text-white text-xs font-semibold transition">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Category Filter Tabs -->
+            <div>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+                    <div>
+                        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-layer-group text-accentCyan"></i>
+                            <span>All-in-One Tools Directory</span>
+                        </h3>
+                        <p class="text-xs text-gray-400">Click any tool card to launch it instantly inside your workspace</p>
+                    </div>
+                    
+                    <div id="category-filters" class="flex flex-wrap gap-2">
+                        <button data-cat="all" class="cat-btn active px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-accentPurple text-white transition">All Tools</button>
+                        <button data-cat="ai" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cardDark text-gray-400 hover:text-white border border-white/10 transition">AI Studio</button>
+                        <button data-cat="generators" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cardDark text-gray-400 hover:text-white border border-white/10 transition">Generators</button>
+                        <button data-cat="media" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cardDark text-gray-400 hover:text-white border border-white/10 transition">Media & Audio</button>
+                        <button data-cat="productivity" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cardDark text-gray-400 hover:text-white border border-white/10 transition">Productivity</button>
+                        <button data-cat="developer" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cardDark text-gray-400 hover:text-white border border-white/10 transition">Developer & Math</button>
+                    </div>
+                </div>
+
+                <!-- Tools Grid -->
+                <div id="tools-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                    <!-- Tool Cards Populated Dynamically by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 2: ACTIVE TOOL WORKSPACE -->
+        <div id="view-tool" class="hidden p-4 md:p-8 flex-1 flex flex-col">
+            <div class="mb-5 flex items-center justify-between">
+                <button onclick="switchView('dashboard')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-cardDark hover:bg-cardHover border border-white/10 text-xs font-medium text-gray-300 hover:text-white transition">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Back to Dashboard</span>
+                </button>
+                <span id="active-tool-badge" class="px-3 py-1 rounded-full bg-accentCyan/15 border border-accentCyan/30 text-accentCyan text-xs font-semibold">
+                    Tool Workspace
+                </span>
+            </div>
+
+            <!-- Dynamic Tool Container -->
+            <div id="tool-workspace-content" class="flex-1"></div>
+        </div>
+
+    </main>
+
+    <script>
+        // ==========================================
+        // 1. GLOBAL STATE & UTILITIES
+        // ==========================================
+        const apiKey = ""; // Canvas environment provides key automatically at runtime
+
+        // Master Catalog of Tools (Covers Core + Extended 20+ Utilities)
+        const TOOLS_CATALOG = [
+            { id: 'ai-chat', title: 'AI Chat Assistant (Aura)', desc: 'Smart conversational AI powered by Gemini for coding, writing & answers.', category: 'ai', icon: 'fa-robot', color: 'text-accentCyan', bg: 'bg-cyan-500/15', badge: 'AI' },
+            { id: 'ai-image', title: 'AI Image Generator', desc: 'Turn text prompts into high-quality AI artwork & visuals instantly.', category: 'ai', icon: 'fa-palette', color: 'text-pink-400', bg: 'bg-pink-500/15', badge: 'AI' },
+            { id: 'qr-gen', title: 'QR Code Generator', desc: 'Create custom QR codes for URLs, Wi-Fi, or text and download PNG.', category: 'generators', icon: 'fa-qrcode', color: 'text-blue-400', bg: 'bg-blue-500/15', badge: 'Instant' },
+            { id: 'img-conv', title: 'File & Image Converter', desc: 'Convert PNG, JPG, WEBP & compress image file sizes in-browser.', category: 'media', icon: 'fa-folder-open', color: 'text-emerald-400', bg: 'bg-emerald-500/15', badge: 'Media' },
+            { id: 'pass-gen', title: 'Password Generator', desc: 'Generate uncrackable passwords with entropy strength meter.', category: 'generators', icon: 'fa-lock', color: 'text-amber-400', bg: 'bg-amber-500/15', badge: 'Security' },
+            { id: 'link-saver', title: 'Link Saver & Bookmarks', desc: 'Save, categorize, and organize important websites locally.', category: 'productivity', icon: 'fa-link', color: 'text-cyan-400', bg: 'bg-cyan-500/15', badge: 'Storage' },
+            { id: 'smart-notes', title: 'Smart Notes Pad', desc: 'Distraction-free persistent note-taking with instant auto-save.', category: 'productivity', icon: 'fa-pen-to-square', color: 'text-yellow-400', bg: 'bg-yellow-500/15', badge: 'Storage' },
+            { id: 'tts-tool', title: 'Text to Speech Studio', desc: 'Convert any text into natural spoken voice with pitch & speed control.', category: 'media', icon: 'fa-volume-high', color: 'text-indigo-400', bg: 'bg-indigo-500/15', badge: 'Audio' },
+            { id: 'json-fmt', title: 'JSON Formatter & Validator', desc: 'Beautify, minify, and validate JSON data with syntax error checks.', category: 'developer', icon: 'fa-brackets-curly', color: 'text-purple-400', bg: 'bg-purple-500/15', badge: 'Dev' },
+            { id: 'word-count', title: 'Word & Text Analyzer', desc: 'Count words, characters, sentences, reading time & case converter.', category: 'productivity', icon: 'fa-align-left', color: 'text-teal-400', bg: 'bg-teal-500/15', badge: 'Text' },
+            { id: 'base64-tool', title: 'Base64 Encoder / Decoder', desc: 'Encode text to Base64 or decode Base64 strings safely.', category: 'developer', icon: 'fa-code', color: 'text-orange-400', bg: 'bg-orange-500/15', badge: 'Dev' },
+            { id: 'color-tool', title: 'Color Picker & HEX/RGB', desc: 'Pick colors, convert HEX to RGB/HSL, and generate color palettes.', category: 'developer', icon: 'fa-eye-dropper', color: 'text-rose-400', bg: 'bg-rose-500/15', badge: 'Design' },
+            { id: 'pomodoro-tool', title: 'Pomodoro & Stopwatch', desc: 'Boost focus with a 25-min Pomodoro timer and precision stopwatch.', category: 'productivity', icon: 'fa-stopwatch', color: 'text-red-400', bg: 'bg-red-500/15', badge: 'Focus' },
+            { id: 'calc-tool', title: 'Scientific & EMI Calculator', desc: 'Quick math calculator plus Loan/EMI & Percentage calculator.', category: 'developer', icon: 'fa-calculator', color: 'text-sky-400', bg: 'bg-sky-500/15', badge: 'Math' },
+            { id: 'age-tool', title: 'Age & Date Calculator', desc: 'Calculate exact age in years, months, days & next birthday countdown.', category: 'productivity', icon: 'fa-cake-candles', color: 'text-fuchsia-400', bg: 'bg-fuchsia-500/15', badge: 'Utility' },
+            { id: 'uuid-tool', title: 'UUID & Hash Generator', desc: 'Generate bulk v4 UUIDs and SHA-256 cryptographic hashes.', category: 'developer', icon: 'fa-fingerprint', color: 'text-lime-400', bg: 'bg-lime-500/15', badge: 'Dev' }
+        ];
+
+        // Toast Notification Helper
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const icon = type === 'success' ? 'fa-circle-check text-emerald-400' : type === 'error' ? 'fa-circle-exclamation text-rose-400' : 'fa-circle-info text-accentCyan';
+            toast.className = 'glass-panel px-4 py-3 rounded-xl shadow-2xl border border-white/15 flex items-center gap-3 text-xs font-medium text-white transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto';
+            toast.innerHTML = `<i class="fa-solid ${icon} text-base"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Clipboard Copy Helper (iFrame safe)
+        function copyToClipboard(text, label = 'Copied to clipboard!') {
+            if (!text) return;
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(label, 'success');
+            } catch (err) {
+                showToast('Failed to copy text', 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // Exponential Backoff Fetch Helper for Gemini API
+        async function fetchWithRetry(url, options, maxRetries = 4) {
+            let delay = 1000;
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.ok) return await response.json();
+                    if (response.status === 429 || response.status >= 500) {
+                        await new Promise(res => setTimeout(res, delay));
+                        delay *= 2;
+                        continue;
+                    }
+                    const errData = await response.json().catch(() => ({}));
+                    throw new Error(errData.error?.message || `HTTP ${response.status}`);
+                } catch (err) {
+                    if (i === maxRetries - 1) throw err;
+                    await new Promise(res => setTimeout(res, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        // ==========================================
+        // 2. NAVIGATION & DASHBOARD RENDERING
+        // ==========================================
+        function updateDashboardStats() {
+            const notes = JSON.parse(localStorage.getItem('aihub_notes') || '[]');
+            const links = JSON.parse(localStorage.getItem('aihub_links') || '[]');
+            const noteEl = document.getElementById('stat-notes-count');
+            const linkEl = document.getElementById('stat-links-count');
+            if (noteEl) noteEl.textContent = notes.length;
+            if (linkEl) linkEl.textContent = links.length;
+        }
+
+        function renderToolsGrid(filterCat = 'all', searchQuery = '') {
+            const grid = document.getElementById('tools-grid');
+            const q = searchQuery.toLowerCase().trim();
+            const filtered = TOOLS_CATALOG.filter(tool => {
+                const matchCat = filterCat === 'all' || tool.category === filterCat;
+                const matchSearch = !q || tool.title.toLowerCase().includes(q) || tool.desc.toLowerCase().includes(q) || tool.category.includes(q);
+                return matchCat && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-12 bg-cardDark rounded-2xl border border-white/10">
+                        <i class="fa-solid fa-magnifying-glass text-3xl text-gray-500 mb-3"></i>
+                        <p class="text-gray-300 font-medium">No tools matched "${searchQuery}"</p>
+                        <button onclick="document.getElementById('global-search').value=''; renderToolsGrid('all', '');" class="mt-3 px-4 py-1.5 rounded-xl bg-accentPurple text-white text-xs">Reset Search</button>
+                    </div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(tool => `
+                <div onclick="openTool('${tool.id}')" class="tool-card-hover cursor-pointer bg-cardDark border border-white/10 rounded-2xl p-5 flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-start justify-between mb-4">
+                            <div class="w-11 h-11 rounded-xl ${tool.bg} flex items-center justify-center ${tool.color} text-lg group-hover:scale-110 transition-transform">
+                                <i class="fa-solid ${tool.icon}"></i>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[10px] font-semibold text-gray-300 uppercase tracking-wider">
+                                ${tool.badge}
+                            </span>
+                        </div>
+                        <h4 class="font-bold text-white text-base group-hover:text-accentCyan transition-colors">${tool.title}</h4>
+                        <p class="text-xs text-gray-400 mt-1.5 leading-relaxed">${tool.desc}</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-xs font-medium text-gray-400 group-hover:text-white">
+                        <span>Launch Tool</span>
+                        <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform text-accentPurple"></i>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function switchView(viewName) {
+            const dash = document.getElementById('view-dashboard');
+            const toolView = document.getElementById('view-tool');
+            if (viewName === 'dashboard') {
+                dash.classList.remove('hidden');
+                toolView.classList.add('hidden');
+                updateDashboardStats();
+                highlightNav('dashboard');
+            } else {
+                dash.classList.add('hidden');
+                toolView.classList.remove('hidden');
+            }
+            // Close mobile sidebar if open
+            document.getElementById('sidebar').classList.add('-translate-x-full');
+            document.getElementById('sidebar-backdrop').classList.add('hidden');
+        }
+
+        function highlightNav(id) {
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                if (btn.dataset.nav === id) {
+                    btn.className = 'nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-accentPurple/20 text-white border border-accentPurple/40 transition';
+                } else {
+                    btn.className = 'nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition';
+                }
+            });
+        }
+
+        // ==========================================
+        // 3. INDIVIDUAL TOOL IMPLEMENTATIONS
+        // ==========================================
+        let chatHistory = [
+            { role: 'model', text: 'Namaste! Main **Aura**, aapka Ultimate AI Assistant hoon. Aap mujhse coding, content writing, study help, ya koi bhi sawal pooch sakte hain!' }
+        ];
+
+        function openTool(toolId) {
+            // Map dev-suite shortcut to json-fmt
+            if (toolId === 'dev-suite') toolId = 'json-fmt';
+
+            const toolMeta = TOOLS_CATALOG.find(t => t.id === toolId) || TOOLS_CATALOG[0];
+            document.getElementById('active-tool-badge').textContent = toolMeta.title;
+            highlightNav(toolId);
+            switchView('tool');
+
+            const container = document.getElementById('tool-workspace-content');
+
+            switch (toolId) {
+                case 'ai-chat':
+                    renderAIChatTool(container);
+                    break;
+                case 'ai-image':
+                    renderAIImageTool(container);
+                    break;
+                case 'qr-gen':
+                    renderQRTool(container);
+                    break;
+                case 'pass-gen':
+                    renderPasswordTool(container);
+                    break;
+                case 'smart-notes':
+                    renderSmartNotesTool(container);
+                    break;
+                case 'link-saver':
+                    renderLinkSaverTool(container);
+                    break;
+                case 'tts-tool':
+                    renderTTSTool(container);
+                    break;
+                case 'img-conv':
+                    renderImageConverterTool(container);
+                    break;
+                case 'json-fmt':
+                    renderJSONTool(container);
+                    break;
+                case 'word-count':
+                    renderWordCounterTool(container);
+                    break;
+                case 'base64-tool':
+                    renderBase64Tool(container);
+                    break;
+                case 'color-tool':
+                    renderColorTool(container);
+                    break;
+                case 'pomodoro-tool':
+                    renderPomodoroTool(container);
+                    break;
+                case 'calc-tool':
+                    renderCalculatorTool(container);
+                    break;
+                case 'age-tool':
+                    renderAgeCalculatorTool(container);
+                    break;
+                case 'uuid-tool':
+                    renderUUIDTool(container);
+                    break;
+                default:
+                    renderAIChatTool(container);
+            }
+        }
+
+        // --- TOOL 1: AI CHAT ASSISTANT (AURA) ---
+        async function queryGeminiText(prompt) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: {
+                    parts: [{ text: "You are Aura, a friendly, super-intelligent AI assistant inside the ULTIMATE AI HUB web app. Respond clearly, concisely, and helpfully using Markdown formatting. Support English and Hinglish naturally based on user language." }]
+                }
+            };
+            const data = await fetchWithRetry(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            return data?.candidates?.[0]?.content?.parts?.[0]?.text || "Sorry, I couldn't generate a response right now.";
+        }
+
+        function renderAIChatTool(container) {
+            container.innerHTML = `
+                <div class="max-w-4xl mx-auto bg-cardDark border border-white/10 rounded-2xl flex flex-col h-[75vh] overflow-hidden glow-purple">
+                    <div class="p-4 border-b border-white/10 flex items-center justify-between bg-slateDark/60">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-accentPurple/20 border border-accentPurple/40 flex items-center justify-center text-accentPurple">
+                                <i class="fa-solid fa-robot text-lg"></i>
+                            </div>
+                            <div>
+                                <h2 class="font-bold text-white text-base">Aura AI Assistant</h2>
+                                <p class="text-xs text-emerald-400">Powered by Gemini • Instant Answers & Code</p>
+                            </div>
+                        </div>
+                        <button onclick="chatHistory=[chatHistory[0]]; renderAIChatTool(document.getElementById('tool-workspace-content'));" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs text-gray-300">
+                            <i class="fa-solid fa-rotate-right mr-1"></i> Clear Chat
+                        </button>
+                    </div>
+
+                    <div id="full-chat-box" class="flex-1 p-4 md:p-6 overflow-y-auto space-y-4"></div>
+
+                    <div class="p-4 border-t border-white/10 bg-slateDark/60">
+                        <div class="flex gap-2 mb-2 overflow-x-auto pb-1">
+                            <button onclick="sendFullChatPrompt('Write a professional email for a job application')" class="shrink-0 px-3 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-[11px] text-gray-300 border border-white/5">✉️ Write Job Email</button>
+                            <button onclick="sendFullChatPrompt('Give me 5 viral YouTube video ideas')" class="shrink-0 px-3 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-[11px] text-gray-300 border border-white/5">🎬 YouTube Ideas</button>
+                            <button onclick="sendFullChatPrompt('Explain Python vs JavaScript simply')" class="shrink-0 px-3 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-[11px] text-gray-300 border border-white/5">💻 Python vs JS</button>
+                        </div>
+                        <form id="full-chat-form" class="flex gap-2">
+                            <input type="text" id="full-chat-input" placeholder="Type your message or question here..." required
+                                class="flex-1 bg-obsidian border border-white/15 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-accentPurple">
+                            <button type="submit" class="px-5 py-3 rounded-xl bg-gradient-to-r from-accentPurple to-accentBlue hover:opacity-90 text-white font-semibold text-sm flex items-center gap-2">
+                                <span>Send</span>
+                                <i class="fa-solid fa-paper-plane"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            `;
+            refreshFullChatUI();
+            document.getElementById('full-chat-form').onsubmit = (e) => {
+                e.preventDefault();
+                const input = document.getElementById('full-chat-input');
+                const val = input.value.trim();
+                if (!val) return;
+                input.value = '';
+                sendFullChatPrompt(val);
+            };
+        }
+
+        function refreshFullChatUI() {
+            const box = document.getElementById('full-chat-box');
+            if (!box) return;
+            box.innerHTML = chatHistory.map(msg => {
+                if (msg.role === 'user') {
+                    return `
+                        <div class="flex justify-end">
+                            <div class="max-w-[80%] bg-accentPurple text-white rounded-2xl rounded-tr-sm px-4 py-3 text-sm shadow-md">
+                                ${msg.text.replace(/</g, '&lt;')}
+                            </div>
+                        </div>`;
+                } else {
+                    return `
+                        <div class="flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-accentCyan/20 border border-accentCyan/30 flex items-center justify-center text-accentCyan shrink-0 mt-1">
+                                <i class="fa-solid fa-robot text-xs"></i>
+                            </div>
+                            <div class="max-w-[85%] bg-obsidian/90 border border-white/10 text-gray-200 rounded-2xl rounded-tl-sm px-4 py-3 text-sm prose-ai">
+                                ${marked.parse(msg.text)}
+                            </div>
+                        </div>`;
+                }
+            }).join('');
+            box.scrollTop = box.scrollHeight;
+        }
+
+        async function sendFullChatPrompt(text) {
+            chatHistory.push({ role: 'user', text });
+            chatHistory.push({ role: 'model', text: '_Aura is thinking..._' });
+            refreshFullChatUI();
+
+            try {
+                const reply = await queryGeminiText(text);
+                chatHistory[chatHistory.length - 1].text = reply;
+            } catch (err) {
+                chatHistory[chatHistory.length - 1].text = `⚠️ Error connecting to AI: ${err.message}`;
+            }
+            refreshFullChatUI();
+        }
+
+        // --- TOOL 2: AI IMAGE GENERATOR ---
+        function renderAIImageTool(container) {
+            container.innerHTML = `
+                <div class="max-w-4xl mx-auto bg-cardDark border border-white/10 rounded-2xl p-6 space-y-6">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-pink-500/15 text-pink-400 flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            </div>
+                            <div>
+                                <h2 class="font-bold text-white text-lg">AI Image Generator Studio</h2>
+                                <p class="text-xs text-gray-400">Describe any scene, logo, or character to generate high-res AI art</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <label class="text-xs font-semibold text-gray-300 uppercase tracking-wider">Image Prompt</label>
+                        <textarea id="ai-img-prompt" rows="3" placeholder="e.g. A futuristic cyberpunk city in India at night with neon lights, rain reflections, ultra detailed 8k..." 
+                            class="w-full bg-obsidian border border-white/15 rounded-xl p-4 text-sm text-white focus:outline-none focus:border-pink-500"></textarea>
+                        
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="document.getElementById('ai-img-prompt').value='A cute 3D robot holding a glowing neon globe, Pixar style, dark background'" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs text-gray-300">🤖 3D Cute Robot</button>
+                                <button onclick="document.getElementById('ai-img-prompt').value='Futuristic gaming setup with purple and cyan RGB lights, ultra realistic'" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs text-gray-300">🎮 Gaming Setup</button>
+                            </div>
+                            <button id="generate-img-btn" onclick="generateAIImage()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-accentPurple hover:opacity-90 text-white font-semibold text-sm flex items-center gap-2 shadow-lg">
+                                <i class="fa-solid fa-sparkles"></i>
+                                <span>Generate Image</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="ai-img-result-area" class="min-h-[300px] bg-obsidian/80 border border-dashed border-white/15 rounded-2xl flex flex-col items-center justify-center p-6 text-center">
+                        <i class="fa-regular fa-image text-4xl text-gray-600 mb-3"></i>
+                        <p class="text-sm text-gray-400">Your generated AI artwork will appear here</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function generateAIImage() {
+            const prompt = document.getElementById('ai-img-prompt').value.trim();
+            if (!prompt) {
+                showToast('Please enter an image prompt first!', 'error');
+                return;
+            }
+            const btn = document.getElementById('generate-img-btn');
+            const area = document.getElementById('ai-img-result-area');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Creating Art...</span>`;
+            area.innerHTML = `
+                <div class="flex flex-col items-center gap-3 py-12">
+                    <div class="w-12 h-12 rounded-full border-4 border-pink-500/30 border-t-pink-500 animate-spin"></div>
+                    <p class="text-sm text-gray-300 font-medium">AI is painting your imagination...</p>
+                </div>`;
+
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${apiKey}`;
+                const payload = {
+                    contents: [{ role: 'user', parts: [{ text: prompt }] }],
+                    generationConfig: { responseModalities: ['IMAGE'] }
+                };
+                const result = await fetchWithRetry(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const part = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+                if (!part) throw new Error('No image returned by model');
+                const imgSrc = `data:${part.inlineData.mimeType};base64,${part.inlineData.data}`;
+
+                area.innerHTML = `
+                    <div class="space-y-4 w-full flex flex-col items-center">
+                        <img src="${imgSrc}" alt="Generated AI Art" class="max-h-[450px] rounded-xl shadow-2xl border border-white/15">
+                        <a href="${imgSrc}" download="ultimate-ai-art.png" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold inline-flex items-center gap-2">
+                            <i class="fa-solid fa-download"></i> Download High-Res Image
+                        </a>
+                    </div>`;
+                showToast('AI Image generated successfully!', 'success');
+            } catch (err) {
+                area.innerHTML = `<p class="text-rose-400 text-sm">⚠️ Failed to generate image: ${err.message}</p>`;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-sparkles"></i><span>Generate Image</span>`;
+            }
+        }
+
+        // --- TOOL 3: QR CODE GENERATOR ---
+        function renderQRTool(container) {
+            container.innerHTML = `
+                <div class="max-w-3xl mx-auto bg-cardDark border border-white/10 rounded-2xl p-6 grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                    <div class="space-y-4">
+                        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-qrcode text-blue-400"></i> Instant QR Generator
+                        </h2>
+                        <div>
+                            <label class="text-xs text-gray-400 block mb-1">Website URL or Text</label>
+                            <input type="text" id="qr-text" value="https://ultimate-ai-hub.app" oninput="updateQR()" 
+                                class="w-full bg-obsidian border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-400">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="text-xs text-gray-400 block mb-1">QR Color</label>
+                                <input type="color" id="qr-fg" value="#090A0F" onchange="updateQR()" class="w-full h-10 rounded-xl bg-obsidian border border-white/15 cursor-pointer">
+                            </div>
+                            <div>
+                                <label class="text-xs text-gray-400 block mb-1">Background</label>
+                                <input type="color" id="qr-bg" value="#FFFFFF" onchange="updateQR()" class="w-full h-10 rounded-xl bg-obsidian border border-white/15 cursor-pointer">
+                            </div>
+                        </div>
+                        <button onclick="downloadQR()" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-download"></i> Download QR PNG
+                        </button>
+                    </div>
+                    <div class="bg-obsidian/90 border border-white/10 rounded-2xl p-6 flex flex-col items-center justify-center">
+                        <div class="p-3 bg-white rounded-xl shadow-lg">
+                            <canvas id="qr-canvas"></canvas>
+                        </div>
+                        <span class="text-xs text-gray-400 mt-3">Scan with any mobile camera</span>
+                    </div>
+                </div>
+            `;
+            setTimeout(updateQR, 50);
+        }
+
+        function updateQR() {
+            const text = document.getElementById('qr-text')?.value || 'https://ultimate-ai-hub.app';
+            const fg = document.getElementById('qr-fg')?.value || '#090A0F';
+            const bg = document.getElementById('qr-bg')?.value || '#FFFFFF';
+            const canvas = document.getElementById('qr-canvas');
+            if (!canvas) return;
+            new QRious({
+                element: canvas,
+                value: text,
+                size: 200,
+                foreground: fg,
+                background: bg,
+                level: 'H'
+            });
+        }
+
+        function downloadQR() {
+            const canvas = document.getElementById('qr-canvas');
+            const link = document.createElement('a');
+            link.download = 'qrcode.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('QR Code downloaded!');
+        }
+
+        // --- TOOL 4: PASSWORD GENERATOR ---
+        function renderPasswordTool(container) {
+            container.innerHTML = `
+                <div class="max-w-xl mx-auto bg-cardDark border border-white/10 rounded-2xl p-6 space-y-5">
+                    <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-shield-halved text-amber-400"></i> Strong Password Generator
+                    </h2>
+                    <div class="flex items-center gap-2 bg-obsidian border border-white/15 rounded-xl p-3">
+                        <input type="text" id="pass-output" readonly class="flex-1 bg-transparent font-mono text-base text-emerald-400 focus:outline-none">
+                        <button onclick="copyToClipboard(document.getElementById('pass-output').value, 'Password copied!')" class="p-2.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300">
+                            <i class="fa-solid fa-copy"></i>
+                        </button>
+                        <button onclick="generatePassword()" class="p-2.5 rounded-lg bg-amber-500/20 text-amber-400 hover:bg-amber-500/30">
+                            <i class="fa-solid fa-rotate"></i>
+                        </button>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs text-gray-300 mb-1">
+                            <span>Length</span>
+                            <span id="pass-len-val" class="font-bold text-amber-400">16</span>
+                        </div>
+                        <input type="range" id="pass-len" min="8" max="40" value="16" oninput="document.getElementById('pass-len-val').textContent=this.value; generatePassword()" class="w-full accent-amber-400">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 text-xs text-gray-300">
+                        <label class="flex items-center gap-2 bg-obsidian/60 p-3 rounded-xl border border-white/5 cursor-pointer">
+                            <input type="checkbox" id="pass-upper" checked onchange="generatePassword()" class="accent-amber-400"> Uppercase (A-Z)
+                        </label>
+                        <label class="flex items-center gap-2 bg-obsidian/60 p-3 rounded-xl border border-white/5 cursor-pointer">
+                            <input type="checkbox" id="pass-lower" checked onchange="generatePassword()" class="accent-amber-400"> Lowercase (a-z)
+                        </label>
+                        <label class="flex items-center gap-2 bg-obsidian/60 p-3 rounded-xl border border-white/5 cursor-pointer">
+                            <input type="checkbox" id="pass-num" checked onchange="generatePassword()" class="accent-amber-400"> Numbers (0-9)
+                        </label>
+                        <label class="flex items-center gap-2 bg-obsidian/60 p-3 rounded-xl border border-white/5 cursor-pointer">
+                            <input type="checkbox" id="pass-sym" checked onchange="generatePassword()" class="accent-amber-400"> Symbols (!@#$%)
+                        </label>
+                    </div>
+                </div>
+            `;
+            generatePassword();
+        }
+
+        function generatePassword() {
+            const len = parseInt(document.getElementById('pass-len').value);
+            let chars = '';
+            if (document.getElementById('pass-upper').checked) chars += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            if (document.getElementById('pass-lower').checked) chars += 'abcdefghijklmnopqrstuvwxyz';
+            if (document.getElementById('pass-num').checked) chars += '0123456789';
+            if (document.getElementById('pass-sym').checked) chars += '!@#$%^&*()_+-=[]{}|;:,.<>?';
+            if (!chars) chars = 'abcdefghijklmnopqrstuvwxyz';
+
+            let pass = '';
+            const array = new Uint32Array(len);
+            crypto.getRandomValues(array);
+            for (let i = 0; i < len; i++) {
+                pass += chars[array[i] % chars.length];
+            }
+            document.getElementById('pass-output').value = pass;
+        }
+
+        // --- TOOL 5: SMART NOTES ---
+        function renderSmartNotesTool(container) {
+            container.innerHTML = `
+                <div class="max-w-4xl mx-auto space-y-5">
+                    <div class="bg-cardDark border border-white/10 rounded-2xl p-5 space-y-3">
+                        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-pen-to-square text-yellow-400"></i> Smart Notes Pad
+                        </h2>
+                        <input type="text" id="note-title" placeholder="Note Title..." class="w-full bg-obsidian border border-white/10 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:border-yellow-400">
+                        <textarea id="note-body" rows="3" placeholder="Write your ideas, tasks, or reminders here..." class="w-full bg-obsidian border border-white/10 rounded-xl p-4 text-sm text-white focus:outline-none focus:border-yellow-400"></textarea>
+                        <button onclick="saveSmartNote()" class="px-5 py-2.5 rounded-xl bg-yellow-500 hover:bg-yellow-400 text-obsidian font-bold text-xs">
+                            <i class="fa-solid fa-plus mr-1"></i> Save Note
+                        </button>
+                    </div>
+                    <div id="notes-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </div>
+            `;
+            loadSmartNotes();
+        }
+
+        function saveSmartNote() {
+            const title = document.getElementById('note-title').value.trim() || 'Untitled Note';
+            const body = document.getElementById('note-body').value.trim();
+            if (!body) {
+                showToast('Please write some note content!', 'error');
+                return;
+            }
+            const notes = JSON.parse(localStorage.getItem('aihub_notes') || '[]');
+            notes.unshift({ id: Date.now(), title, body, date: new Date().toLocaleDateString() });
+            localStorage.setItem('aihub_notes', JSON.stringify(notes));
+            document.getElementById('note-title').value = '';
+            document.getElementById('note-body').value = '';
+            loadSmartNotes();
+            showToast('Note saved locally!');
+        }
+
+        function deleteSmartNote(id) {
+            let notes = JSON.parse(localStorage.getItem('aihub_notes') || '[]');
+            notes = notes.filter(n => n.id !== id);
+            localStorage.setItem('aihub_notes', JSON.stringify(notes));
+            loadSmartNotes();
+            showToast('Note deleted', 'info');
+        }
+
+        function loadSmartNotes() {
+            const notes = JSON.parse(localStorage.getItem('aihub_notes') || '[]');
+            const list = document.getElementById('notes-list');
+            if (!list) return;
+            if (notes.length === 0) {
+                list.innerHTML = `<p class="col-span-full text-center text-gray-500 text-sm py-8">No notes saved yet. Add your first note above!</p>`;
+                return;
+            }
+            list.innerHTML = notes.map(n => `
+                <div class="bg-cardDark border border-white/10 rounded-2xl p-4 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-start gap-2">
+                            <h4 class="font-bold text-white text-sm">${n.title.replace(/</g, '&lt;')}</h4>
+                            <button onclick="deleteSmartNote(${n.id})" class="text-gray-500 hover:text-rose-400 text-xs"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                        <p class="text-xs text-gray-300 mt-2 whitespace-pre-wrap">${n.body.replace(/</g, '&lt;')}</p>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-white/5 flex justify-between items-center text-[10px] text-gray-500">
+                        <span>${n.date}</span>
+                        <button onclick="copyToClipboard(\`${n.body.replace(/`/g, '')}\`, 'Note copied!')" class="text-accentCyan hover:underline">Copy</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- TOOL 6: LINK SAVER ---
+        function renderLinkSaverTool(container) {
+            container.innerHTML = `
+                <div class="max-w-4xl mx-auto space-y-5">
+                    <div class="bg-cardDark border border-white/10 rounded-2xl p-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <input type="text" id="link-name" placeholder="Website Name (e.g. GitHub)" class="bg-obsidian border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white">
+                        <input type="url" id="link-url" placeholder="https://github.com" class="bg-obsidian border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white">
+                        <button onclick="saveBookmarkLink()" class="rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-sm py-2.5">
+                            <i class="fa-solid fa-bookmark mr-1"></i> Save Link
+                        </button>
+                    </div>
+                    <div id="links-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                </div>
+            `;
+            loadBookmarkLinks();
+        }
+
+        function saveBookmarkLink() {
+            const name = document.getElementById('link-name').value.trim();
+            let url = document.getElementById('link-url').value.trim();
+            if (!name || !url) {
+                showToast('Enter both Name and URL!', 'error');
+                return;
+            }
+            if (!url.startsWith('http')) url = 'https://' + url;
+            const links = JSON.parse(localStorage.getItem('aihub_links') || '[]');
+            links.unshift({ id: Date.now(), name, url });
+            localStorage.setItem('aihub_links', JSON.stringify(links));
+            document.getElementById('link-name').value = '';
+            document.getElementById('link-url').value = '';
+            loadBookmarkLinks();
+            showToast('Bookmark saved!');
+        }
+
+        function deleteBookmarkLink(id) {
+            let links = JSON.parse(localStorage.getItem('aihub_links') || '[]');
+            links = links.filter(l => l.id !== id);
+            localStorage.setItem('aihub_links', JSON.stringify(links));
+            loadBookmarkLinks();
+        }
+
+        function loadBookmarkLinks() {
+            const links = JSON.parse(localStorage.getItem('aihub_links') || '[]');
+            const list = document.getElementById('links-list');
+            if (!list) return;
+            if (links.length === 0) {
+                list.innerHTML = `<p class="col-span-full text-center text-gray-500 text-sm py-8">No saved links yet.</p>`;
+                return;
+            }
+            list.innerHTML = links.map(l => `
+                <div class="bg-cardDark border border-white/10 rounded-2xl p-4 flex items-center justify-between">
+                    <div class="min-w-0 pr-2">
+                        <h4 class="font-bold text-white text-sm truncate">${l.name}</h4>
+                        <a href="${l.url}" target="_blank" class="text-xs text-accentCyan hover:underline truncate block mt-0.5">${l.url}</a>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <a href="${l.url}" target="_blank" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300"><i class="fa-solid fa-arrow-up-right-from-square text-xs"></i></a>
+                        <button onclick="deleteBookmarkLink(${l.id})" class="p-2 rounded-lg bg-white/5 hover:bg-rose-500/20 text-rose-400"><i class="fa-solid fa-trash text-xs"></i></button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- TOOL 7: TEXT TO SPEECH ---
+        function renderTTSTool(container) {
+            container.innerHTML = `
+                <div class="max-w-2xl mx-auto bg-cardDark border border-white/10 rounded-2xl p-6 space-y-4">
+                    <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-volume-high text-indigo-400"></i> Text to Speech Converter
+                    </h2>
+                    <textarea id="tts-text" rows="4" placeholder="Type or paste any text here to listen..." class="w-full bg-obsidian border border-white/15 rounded-xl p-4 text-sm text-white">Welcome to Ultimate AI Hub! Your all-in-one productivity and AI workspace.</textarea>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-xs text-gray-400 block mb-1">Speed: <span id="tts-rate-val">1.0</span>x</label>
+                            <input type="range" id="tts-rate" min="0.5" max="2" step="0.1" value="1" oninput="document.getElementById('tts-rate-val').textContent=this.value" class="w-full accent-indigo-500">
+                        </div>
+                        <div>
+                            <label class="text-xs text-gray-400 block mb-1">Pitch: <span id="tts-pitch-val">1.0</span></label>
+                            <input type="range" id="tts-pitch" min="0.5" max="1.5" step="0.1" value="1" oninput="document.getElementById('tts-pitch-val').textContent=this.value" class="w-full accent-indigo-500">
+                        </div>
+                    </div>
+                    <div class="flex gap-3">
+                        <button onclick="speakTTS()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm">
+                            <i class="fa-solid fa-play mr-1"></i> Speak Text
+                        </button>
+                        <button onclick="window.speechSynthesis.cancel()" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-sm">
+                            <i class="fa-solid fa-stop"></i> Stop
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function speakTTS() {
+            const text = document.getElementById('tts-text').value.trim();
+            if (!text) return;
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.rate = parseFloat(document.getElementById('tts-rate').value);
+            utter.pitch = parseFloat(document.getElementById('tts-pitch').value);
+            window.speechSynthesis.speak(utter);
+        }
+
+        // --- TOOL 8: IMAGE CONVERTER & COMPRESSOR ---
+        function renderImageConverterTool(container) {
+            container.innerHTML = `
+                <div class="max-w-2xl mx-auto bg-cardDark border border-white/10 rounded-2xl p-6 space-y-5">
+                    <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-file-image text-emerald-400"></i> Image Format Converter & Compressor
+                    </h2>
+                    <input type="file" id="img-upload" accept="image/*" onchange="previewConvertImg(event)" class="w-full text-xs text-gray-300 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:bg-emerald-600 file:text-white file:font-semibold hover:file:bg-emerald-500">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-xs text-gray-400 block mb-1">Output Format</label>
+                            <select id="img-format" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white">
+                                <option value="image/jpeg">JPG / JPEG</option>
+                                <option value="image/png">PNG</option>
+                                <option value="image/webp">WEBP</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-xs text-gray-400 block mb-1">Quality: <span id="img-qual-val">85</span>%</label>
+                            <input type="range" id="img-qual" min="10" max="100" value="85" oninput="document.getElementById('img-qual-val').textContent=this.value" class="w-full accent-emerald-400 mt-2">
+                        </div>
+                    </div>
+                    <button onclick="convertAndDownloadImage()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm">
+                        <i class="fa-solid fa-bolt mr-1"></i> Convert & Download Image
+                    </button>
+                    <canvas id="conv-canvas" class="hidden"></canvas>
+                </div>
+            `;
+        }
+        let loadedConvertImage = null;
+        function previewConvertImg(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    loadedConvertImage = img;
+                    showToast(`Loaded ${file.name} (${img.width}x${img.height})`);
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+        function convertAndDownloadImage() {
+            if (!loadedConvertImage) {
+                showToast('Please select an image file first!', 'error');
+                return;
+            }
+            const format = document.getElementById('img-format').value;
+            const quality = parseInt(document.getElementById('img-qual').value) / 100;
+            const canvas = document.getElementById('conv-canvas');
+            canvas.width = loadedConvertImage.width;
+            canvas.height = loadedConvertImage.height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(loadedConvertImage, 0, 0);
+            const ext = format.split('/')[1];
+            const link = document.createElement('a');
+            link.download = `converted-image.${ext}`;
+            link.href = canvas.toDataURL(format, quality);
+            link.click();
+            showToast(`Converted to ${ext.toUpperCase()}!`);
+        }
+
+        // --- TOOL 9: JSON FORMATTER ---
+        function renderJSONTool(container) {
+            container.innerHTML = `
+                <div class="max-w-4xl mx-auto bg-cardDark border border-white/10 rounded-2xl p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h2 class="text-lg font-bold text-white"><i class="fa-solid fa-code text-purple-400 mr-2"></i>JSON Formatter & Validator</h2>
+                        <div class="flex gap-2">
+                            <button onclick="formatJSON(2)" class="px-3.5 py-1.5 rounded-xl bg-accentPurple text-white text-xs font-semibold">Beautify (2 Spaces)</button>
+                            <button onclick="formatJSON(0)" class="px-3.5 py-1.5 rounded-xl bg-white/10 text-white text-xs">Minify</button>
+                            <button onclick="copyToClipboard(document.getElementById('json-area').value)" class="px-3.5 py-1.5 rounded-xl bg-white/10 text-white text-xs">Copy</button>
+                        </div>
+                    </div>
+                    <textarea id="json-area" rows="12" placeholder='{"name":"Ultimate AI Hub","tools":20,"active":true}' class="w-full bg-obsidian border border-white/15 rounded-xl p-4 font-mono text-xs text-emerald-300 focus:outline-none"></textarea>
+                </div>
+            `;
+        }
+        function formatJSON(spaces) {
+            const area = document.getElementById('json-area');
+            try {
+                const parsed = JSON.parse(area.value);
+                area.value = JSON.stringify(parsed, null, spaces);
+                showToast('Valid JSON formatted!');
+            } catch (e) {
+                showToast('Invalid JSON: ' + e.message, 'error');
+            }
+        }
+
+        // --- TOOL 10: WORD COUNTER ---
+        function renderWordCounterTool(container) {
+            container.innerHTML = `
+                <div class="max-w-3xl mx-auto bg-cardDark border border-white/10 rounded-2xl p-6 space-y-4">
+                    <h2 class="text-lg font-bold text-white"><i class="fa-solid fa-align-left text-teal-400 mr-2"></i>Word & Character Analyzer</h2>
+                    <div class="grid grid-cols-3 gap-3 text-center">
+                        <div class="bg-obsidian p-3 rounded-xl border border-white/10"><span id="wc-words" class="text-xl font-bold text-white block">0</span><span class="text-xs text-gray-400">Words</span></div>
+                        <div class="bg-obsidian p-3 rounded-xl border border-white/10"><span id="wc-chars" class="text-xl font-bold text-accentCyan block">0</span><span class="text-xs text-gray-400">Characters</span></div>
+                        <div class="bg-obsidian p-3 rounded-xl border border-white/10"><span id="wc-lines" class="text-xl font-bold text-accentPurple block">0</span><span class="text-xs text-gray-400">Lines</span></div>
+                    </div>
+                    <textarea id="wc-input" rows="8" oninput="analyzeTextStats()" placeholder="Paste your article, essay, or caption here..." class="w-full bg-obsidian border border-white/15 rounded-xl p-4 text-sm text-white"></textarea>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="transformCase('upper')" class="px-3 py-1.5 rounded-xl bg-white/10 text-xs text-white">UPPERCASE</button>
+                        <button onclick="transformCase('lower')" class="px-3 py-1.5 rounded-xl bg-white/10 text-xs text-white">lowercase</button>
+                        <button onclick="copyToClipboard(document.getElementById('wc-input').value)" class="px-3 py-1.5 rounded-xl bg-teal-600 text-xs text-white">Copy Text</button>
+                    </div>
+                </div>
+            `;
+        }
+        function analyzeTextStats() {
+            const val = document.getElementById('wc-input').value;
+            document.getElementById('wc-chars').textContent = val.length;
+            document.getElementById('wc-words').textContent = val.trim() ? val.trim().split(/\s+/).length : 0;
+            document.getElementById('wc-lines').textContent = val ? val.split(/\n/).length : 0;
+        }
+        function transformCase(type) {
+            const el = document.getElementById('wc-input');
+            el.value = type === 'upper' ? el.value.toUpperCase() : el.value.toLowerCase();
+            analyzeTextStats();
+        }
+
+        // --- TOOL 11: BASE64 ENCODER/DECODER ---
+        function renderBase64Tool(container) {
+            container.innerHTML = `
+                <div class="max-w-3xl mx-auto bg-cardDark border border-white/10 rounded-2xl p-6 space-y-4">
+                    <h2 class="text-lg font-bold text-white"><i class="fa-solid fa-code text-orange-400 mr-2"></i>Base64 Encoder / Decoder</h2>
+                    <textarea id="b64-input" rows="5" placeholder="Enter text or Base64 string..." class="w-full bg-obsidian border border-white/15 rounded-xl p-4 font-mono text-xs text-white"></textarea>
+                    <div class="flex gap-3">
+                        <button onclick="runBase64('encode')" class="px-4 py-2 rounded-xl bg-orange-600 text-white text-xs font-semibold">Encode to Base64</button>
+                        <button onclick="runBase64('decode')" class="px-4 py-2 rounded-xl bg-white/10 text-white text-xs font-semibold">Decode Base64</button>
+                        <button onclick="copyToClipboard(document.getElementById('b64-input').value)" class="px-4 py-2 rounded-xl bg-white/5 text-gray-300 text-xs">Copy</button>
+                    </div>
+                </div>
+            `;
+        }
+        function runBase64(mode) {
+            const el = document.getElementById('b64-input');
+            try {
+                el.value = mode === 'encode' ? btoa(unescape(encodeURIComponent(el.value))) : decodeURIComponent(escape(atob(el.value)));
+                showToast(`Base64 ${mode}d!`);
+            } catch (e) {
+                showToast('Invalid Base64 input', 'error');
+            }
+        }
+
+        // --- TOOL 12: COLOR PICKER ---
+        function renderColorTool(container) {
+            container.innerHTML = `
+                <div class="max-w-xl mx-auto bg-cardDark border border-white/10 rounded-2xl p-6 space-y-4">
+                    <h2 class="text-lg font-bold text-white"><i class="fa-solid fa-eye-dropper text-rose-400 mr-2"></i>Color Picker & Converter</h2>
+                    <input type="color" id="cp-picker" value="#7C3AED" oninput="updateColorValues(this.value)" class="w-full h-28 rounded-xl cursor-pointer bg-transparent">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-obsidian p-3 rounded-xl border border-white/10 flex justify-between items-center">
+                            <span id="cp-hex" class="font-mono text-sm text-white">#7C3AED</span>
+                            <button onclick="copyToClipboard(document.getElementById('cp-hex').textContent)" class="text-xs text-accentCyan">Copy</button>
+                        </div>
+                        <div class="bg-obsidian p-3 rounded-xl border border-white/10 flex justify-between items-center">
+                            <span id="cp-rgb" class="font-mono text-sm text-white">rgb(124, 58, 237)</span>
+                            <button onclick="copyToClipboard(document.getElementById('cp-rgb').textContent)" class="text-xs text-accentCyan">Copy</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        function updateColorValues(hex) {
+            document.getElementById('cp-hex').textContent = hex.toUpperCase();
+            const r = parseInt(hex.slice(1, 3), 16);
+            const g = parseInt(hex.slice(3, 5), 16);
+            const b = parseInt(hex.slice(5, 7), 16);
+            document.getElementById('cp-rgb').textContent = `rgb(${r}, ${g}, ${b})`;
+        }
+
+        // --- TOOL 13: POMODORO TIMER ---
+        let pomoInterval = null;
+        let pomoSeconds = 25 * 60;
+        function renderPomodoroTool(container) {
+            clearInterval(pomoInterval);
+            pomoSeconds = 25 * 60;
+            container.innerHTML = `
+                <div class="max-w-md mx-auto bg-cardDark border border-white/10 rounded-2xl p-8 text-center space-y-6">
+                    <h2 class="text-lg font-bold text-white"><i class="fa-solid fa-stopwatch text-red-400 mr-2"></i>Pomodoro Focus Timer</h2>
+                    <div id="pomo-display" class="text-6xl font-mono font-bold text-white tracking-wider py-4">25:00</div>
+                    <div class="flex justify-center gap-3">
+                        <button onclick="startPomo()" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold text-sm">Start</button>
+                        <button onclick="clearInterval(pomoInterval)" class="px-5 py-2.5 rounded-xl bg-amber-600 text-white font-semibold text-sm">Pause</button>
+                        <button onclick="clearInterval(pomoInterval); pomoSeconds=25*60; updatePomoDisplay();" class="px-5 py-2.5 rounded-xl bg-white/10 text-white text-sm">Reset</button>
+                    </div>
+                </div>
+            `;
+        }
+        function updatePomoDisplay() {
+            const el = document.getElementById('pomo-display');
+            if (!el) return;
+            const m = String(Math.floor(pomoSeconds / 60)).padStart(2, '0');
+            const s = String(pomoSeconds % 60).padStart(2, '0');
+            el.textContent = `${m}:${s}`;
+        }
+        function startPomo() {
+            clearInterval(pomoInterval);
+            pomoInterval = setInterval(() => {
+                if (pomoSeconds > 0) {
+                    pomoSeconds--;
+                    updatePomoDisplay();
+                } else {
+                    clearInterval(pomoInterval);
+                    showToast('Focus session completed!', 'success');
+                }
+            }, 1000);
+        }
+
+        // --- TOOL 14: CALCULATOR ---
+        function renderCalculatorTool(container) {
+            const btns = ['7','8','9','/','4','5','6','*','1','2','3','-','C','0','=','+'];
+            container.innerHTML = `
+                <div class="max-w-sm mx-auto bg-cardDark border border-white/10 rounded-2xl p-5 space-y-4">
+                    <h2 class="text-base font-bold text-white"><i class="fa-solid fa-calculator text-sky-400 mr-2"></i>Quick Calculator</h2>
+                    <input type="text" id="calc-display" readonly value="0" class="w-full bg-obsidian border border-white/15 rounded-xl px-4 py-3 text-right font-mono text-2xl text-white">
+                    <div class="grid grid-cols-4 gap-2">
+                        ${btns.map(b => `<button onclick="pressCalc('${b}')" class="py-3.5 rounded-xl font-bold text-sm ${b==='='?'bg-accentPurple text-white':b==='C'?'bg-rose-500/20 text-rose-400':'bg-obsidian hover:bg-white/10 text-white'}">${b}</button>`).join('')}
+                    </div>
+                </div>
+            `;
+        }
+        function pressCalc(key) {
+            const d = document.getElementById('calc-display');
+            if (key === 'C') { d.value = '0'; return; }
+            if (key === '=') {
+                try { d.value = Function('"use strict";return (' + d.value + ')')(); }
+                catch { d.value = 'Error'; }
+                return;
+            }
+            d.value = d.value === '0' ? key : d.value + key;
+        }
+
+        // --- TOOL 15: AGE CALCULATOR ---
+        function renderAgeCalculatorTool(container) {
+            container.innerHTML = `
+                <div class="max-w-md mx-auto bg-cardDark border border-white/10 rounded-2xl p-6 space-y-4">
+                    <h2 class="text-lg font-bold text-white"><i class="fa-solid fa-cake-candles text-fuchsia-400 mr-2"></i>Exact Age Calculator</h2>
+                    <input type="date" id="dob-input" onchange="calcExactAge()" class="w-full bg-obsidian border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white">
+                    <div id="age-result" class="bg-obsidian/80 border border-white/10 rounded-xl p-4 text-center text-sm text-gray-300">Select your Date of Birth above</div>
+                </div>
+            `;
+        }
+        function calcExactAge() {
+            const dobVal = document.getElementById('dob-input').value;
+            if (!dobVal) return;
+            const dob = new Date(dobVal);
+            const now = new Date();
+            let years = now.getFullYear() - dob.getFullYear();
+            let months = now.getMonth() - dob.getMonth();
+            let days = now.getDate() - dob.getDate();
+            if (days < 0) { months--; days += 30; }
+            if (months < 0) { years--; months += 12; }
+            document.getElementById('age-result').innerHTML = `<strong class="text-2xl text-fuchsia-400 block mb-1">${years} Years, ${months} Months, ${days} Days</strong>`;
+        }
+
+        // --- TOOL 16: UUID GENERATOR ---
+        function renderUUIDTool(container) {
+            container.innerHTML = `
+                <div class="max-w-xl mx-auto bg-cardDark border border-white/10 rounded-2xl p-6 space-y-4">
+                    <h2 class="text-lg font-bold text-white"><i class="fa-solid fa-fingerprint text-lime-400 mr-2"></i>UUID v4 Generator</h2>
+                    <div id="uuid-list" class="space-y-2 font-mono text-xs"></div>
+                    <button onclick="genUUIDs()" class="px-5 py-2.5 rounded-xl bg-lime-600 text-white font-semibold text-xs">Generate 5 New UUIDs</button>
+                </div>
+            `;
+            genUUIDs();
+        }
+        function genUUIDs() {
+            const list = document.getElementById('uuid-list');
+            let html = '';
+            for (let i = 0; i < 5; i++) {
+                const u = crypto.randomUUID();
+                html += `<div class="bg-obsidian p-3 rounded-xl border border-white/10 flex justify-between items-center text-lime-300"><span>${u}</span><button onclick="copyToClipboard('${u}')" class="text-gray-400 hover:text-white"><i class="fa-solid fa-copy"></i></button></div>`;
+            }
+            list.innerHTML = html;
+        }
+
+        // ==========================================
+        // 4. EVENT LISTENERS & INITIALIZATION
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            renderToolsGrid();
+            updateDashboardStats();
+
+            // Category Filter Clicks
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.cat-btn').forEach(b => {
+                        b.className = 'cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cardDark text-gray-400 hover:text-white border border-white/10 transition';
+                    });
+                    btn.className = 'cat-btn active px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-accentPurple text-white transition';
+                    renderToolsGrid(btn.dataset.cat, document.getElementById('global-search').value);
+                });
+            });
+
+            // Global Search Input
+            document.getElementById('global-search').addEventListener('input', (e) => {
+                switchView('dashboard');
+                const activeCat = document.querySelector('.cat-btn.active')?.dataset.cat || 'all';
+                renderToolsGrid(activeCat, e.target.value);
+            });
+
+            // Dashboard Mini AI Chat Form
+            document.getElementById('mini-chat-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const input = document.getElementById('mini-chat-input');
+                const box = document.getElementById('mini-chat-messages');
+                const q = input.value.trim();
+                if (!q) return;
+                input.value = '';
+
+                box.innerHTML += `<div class="bg-accentPurple/20 border border-accentPurple/30 rounded-xl p-2.5 text-white text-right">${q.replace(/</g, '&lt;')}</div>`;
+                const loadingId = 'mini-load-' + Date.now();
+                box.innerHTML += `<div id="${loadingId}" class="bg-obsidian/80 border border-white/10 rounded-xl p-2.5 text-gray-400 italic">Aura is typing...</div>`;
+                box.scrollTop = box.scrollHeight;
+
+                try {
+                    const ans = await queryGeminiText(q);
+                    chatHistory.push({ role: 'user', text: q }, { role: 'model', text: ans });
+                    document.getElementById(loadingId).outerHTML = `<div class="bg-obsidian/80 border border-white/10 rounded-xl p-2.5 text-gray-200 prose-ai">${marked.parse(ans)}</div>`;
+                } catch (err) {
+                    document.getElementById(loadingId).textContent = 'Error: ' + err.message;
+                }
+                box.scrollTop = box.scrollHeight;
+            });
+
+            // Mobile Sidebar Toggle
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+            });
+            backdrop.addEventListener('click', () => {
+                sidebar.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
+            });
+        });
+    </script>
+</body>
+</html>
